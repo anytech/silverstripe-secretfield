@@ -1,6 +1,6 @@
 {
     "name": "anytech/silverstripe-secretfield",
-    "description": "Masked secret form field with an admin-only reveal button for SilverStripe SiteConfig secrets (API keys, tokens).",
+    "description": "Masked secret form field with an admin-only reveal button for secrets on SiteConfig or any DataObject (API keys, tokens, passwords).",
     "type": "silverstripe-vendormodule",
     "homepage": "https://github.com/anytech/silverstripe-secretfield",
     "keywords": ["silverstripe", "secret", "form-field", "api-key", "mask"],

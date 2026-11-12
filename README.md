@@ -1,6 +1,6 @@
 # SilverStripe Secret Field
 
-A masked form field for SilverStripe SiteConfig secrets (API keys, tokens, service-account JSON). The stored value is never rendered into the page source; an admin-only reveal button fetches it on demand.
+A masked form field for secrets on any record (API keys, tokens, passwords, service-account JSON), SiteConfig or any other DataObject. The stored value is never rendered into the page source; an admin-only reveal button fetches it on demand.
 
 ## Requirements
 
@@ -15,18 +15,21 @@ composer require anytech/silverstripe-secretfield
 
 ## Usage
 
-Use `SecretField` in place of `TextField` for any SiteConfig secret. That's all - no config to declare.
+Use `SecretField` in place of `TextField` in a record's `getCMSFields()`. No config to declare.
 
 ```php
 use Anytech\SecretField\SecretField;
 
 SecretField::create('ApiKey', 'API key');
 SecretField::create('ServiceAccountJSON', 'Service account JSON')->setMultiline(true);
+SecretField::create('Password', 'Portal password')->setShowTail(false);
 ```
 
-- The field shows a masked hint when a value is saved; leaving it blank on save keeps the stored value.
+- When a value is saved the field shows a hint, "Saved (ends abcd) - leave blank to keep". `setShowTail(false)` drops the last four characters from the hint, for passwords and anything else where part of the value must not show.
+- Leaving the field blank on save keeps the stored value.
 - Reveal is restricted to `ADMIN` and CSRF-protected via the CMS security token.
-- A field is revealable only if it is declared as a `SecretField` on SiteConfig.
+- Reveal needs a saved record: the button appears only when the form was loaded from a record that exists in the database (`Form::loadDataFrom()`), which every CMS edit form, SiteConfig included, does.
+- A field is revealable only if that record's own `getCMSFields()` declares it as a `SecretField`, and the admin can view the record.
 - Works on disabled fields too (e.g. autofilled tokens) - reveal only reads.
 
 ## License

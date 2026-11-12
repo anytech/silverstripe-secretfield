@@ -13,7 +13,6 @@
             return;
         }
 
-        // Already revealed: hide and clear so the secret leaves the DOM and stays unchanged on save.
         if (button.getAttribute('data-revealed') === '1') {
             control.value = '';
             if (control.tagName === 'INPUT') {
@@ -24,8 +23,10 @@
             return;
         }
 
-        var url = control.getAttribute('data-reveal-url') + '&field='
-            + encodeURIComponent(control.getAttribute('data-field'));
+        var url = control.getAttribute('data-reveal-url')
+            + '&field=' + encodeURIComponent(control.getAttribute('data-field'))
+            + '&class=' + encodeURIComponent(control.getAttribute('data-record-class'))
+            + '&id=' + encodeURIComponent(control.getAttribute('data-record-id'));
 
         fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (response) { return response.json(); })

@@ -4,9 +4,9 @@ namespace Anytech\SecretField;
 
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Permission;
 use SilverStripe\Security\SecurityToken;
-use SilverStripe\SiteConfig\SiteConfig;
 
 class SecretRevealController extends Controller {
     private static $url_segment = 'secret-reveal';
@@ -25,13 +25,23 @@ class SecretRevealController extends Controller {
             return $this->jsonResponse(['error' => 'Invalid token'], 400);
         }
 
-        $siteConfig = SiteConfig::current_site_config();
-        $field = (string)$this->getRequest()->getVar('field');
-        if (!$siteConfig->getCMSFields()->dataFieldByName($field) instanceof SecretField) {
+        $request = $this->getRequest();
+        $class = (string)$request->getVar('class');
+        $id = (int)$request->getVar('id');
+        $field = (string)$request->getVar('field');
+
+        if (!class_exists($class) || !is_subclass_of($class, DataObject::class) || $id <= 0) {
+            return $this->jsonResponse(['error' => 'Unknown record'], 400);
+        }
+        $record = DataObject::get_by_id($class, $id);
+        if (!$record || !$record->canView()) {
+            return $this->jsonResponse(['error' => 'Unknown record'], 404);
+        }
+        if (!$record->getCMSFields()->dataFieldByName($field) instanceof SecretField) {
             return $this->jsonResponse(['error' => 'Unknown field'], 400);
         }
 
-        return $this->jsonResponse(['value' => (string)$siteConfig->getField($field)]);
+        return $this->jsonResponse(['value' => (string)$record->getField($field)]);
     }
 
     private function jsonResponse(array $body, int $code = 200): HTTPResponse {
