@@ -13,6 +13,14 @@ class SecretRevealController extends Controller {
 
     private static $allowed_actions = ['reveal'];
 
+    public function httpError($errorCode, $errorMessage = null) {
+        parent::httpError(403, 'Forbidden');
+    }
+
+    public function index() {
+        return $this->httpError(403, 'Forbidden');
+    }
+
     public static function reveal_link(): string {
         return SecurityToken::inst()->addToUrl('/secret-reveal/reveal');
     }
